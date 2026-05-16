@@ -1,0 +1,24 @@
+FROM apache/airflow:2.8.1
+
+USER root
+
+# Create required directories
+RUN mkdir -p /opt/airflow/data/raw \
+             /opt/airflow/data/duckdb \
+             /opt/airflow/logs \
+             /opt/airflow/extract \
+             /opt/airflow/load \
+             /opt/airflow/transform
+
+# Set correct permissions
+RUN chown -R airflow:root /opt/airflow/data \
+    && chown -R airflow:root /opt/airflow/logs \
+    && chown -R airflow:root /opt/airflow/extract \
+    && chown -R airflow:root /opt/airflow/load \
+    && chown -R airflow:root /opt/airflow/transform
+
+USER airflow
+
+# Copy and install dependencies
+COPY requirements.txt /opt/airflow/requirements.txt
+RUN pip install --user --no-cache-dir -r /opt/airflow/requirements.txt
